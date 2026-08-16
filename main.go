@@ -12,20 +12,27 @@ func main() {
 	name := flag.String("name", "", "想对谁说你好，不填就默认对世界")
 	flag.Parse()
 
-	who := *name
+	for _, line := range greet(flag.Args(), *name) {
+		fmt.Println(line)
+	}
+}
+
+// greet 生成要打印的问候内容，单独抽出来是为了能直接测，不依赖标准输出。
+func greet(args []string, name string) []string {
+	who := name
 	if who == "" {
 		who = "世界"
 	}
-	fmt.Printf("你好，%s！\n", who)
+	out := []string{fmt.Sprintf("你好，%s！", who)}
 
-	args := flag.Args()
 	if len(args) == 0 {
-		fmt.Println("（没带别的参数，那就到这吧）")
-		return
+		out = append(out, "（没带别的参数，那就到这吧）")
+		return out
 	}
 
-	fmt.Printf("你一共传了 %d 个词：\n", len(args))
+	out = append(out, fmt.Sprintf("你一共传了 %d 个词：", len(args)))
 	for i, w := range args {
-		fmt.Printf("  %d. %s\n", i+1, strings.TrimSpace(w))
+		out = append(out, fmt.Sprintf("  %d. %s", i+1, strings.TrimSpace(w)))
 	}
+	return out
 }
